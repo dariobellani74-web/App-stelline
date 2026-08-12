@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Le Stelline</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #EAF4FB;
+    --bg-deep: #DCEBF7;
+    --card: #FFFFFF;
+    --ink: #23395B;
+    --muted: #66799B;
+    --line: #D3E2F0;
+    --gold: #F2A900;
+    --gold-soft: #FFF3D1;
+    --star: #FFC531;
+    --danger: #D64550;
+    --danger-soft: #FBE3E5;
+    --ok: #2E9E6B;
+    --chip: #F1F7FC;
+    --shadow: 0 6px 24px rgba(35, 57, 91, 0.10);
+    --font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1B2E;
+      --bg-deep: #0A1424;
+      --card: #17293F;
+      --ink: #ECF3FC;
+      --muted: #97ABC9;
+      --line: #2A3F5C;
+      --gold: #FFCE4F;
+      --gold-soft: #3A3423;
+      --star: #FFD25E;
+      --danger: #FF7B85;
+      --danger-soft: #46242C;
+      --ok: #58C68F;
+      --chip: #1E3350;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1B2E;
+    --bg-deep: #0A1424;
+    --card: #17293F;
+    --ink: #ECF3FC;
+    --muted: #97ABC9;
+    --line: #2A3F5C;
+    --gold: #FFCE4F;
+    --gold-soft: #3A3423;
+    --star: #FFD25E;
+    --danger: #FF7B85;
+    --danger-soft: #46242C;
+    --ok: #58C68F;
+    --chip: #1E3350;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    background-image: radial-gradient(circle at 15% 10%, var(--bg-deep) 0, transparent 45%),
+                      radial-gradient(circle at 85% 90%, var(--bg-deep) 0, transparent 45%);
+    color: var(--ink);
+    font-family: var(--font);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px 80px; }
+
+  header.app {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 2px 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .logo { font-size: 30px; filter: drop-shadow(0 2px 4px rgba(242,169,0,.4)); }
+  .brand h1 { font-size: 24px; margin: 0; letter-spacing: .2px; text-wrap: balance; }
+  .brand small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+
+  button { font-family: var(--font); cursor: pointer; }
+  .icon-btn {
+    background: var(--card); border: 1px solid var(--line); color: var(--ink);
+    width: 42px; height: 42px; border-radius: 14px; font-size: 19px;
+    box-shadow: var(--shadow); display: grid; place-items: center;
+  }
+
+  .kids { display: flex; flex-direction: column; gap: 16px; }
+
+  .kid-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 22px; box-shadow: var(--shadow);
+    padding: 18px 18px 16px; position: relative; overflow: hidden;
+  }
+  .kid-card::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 6px;
+    background: var(--kid-color, var(--gold));
+  }
+  .kid-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .avatar {
+    width: 52px; height: 52px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; font-size: 22px; font-weight: 800; color: #fff;
+    background: var(--kid-color, var(--gold));
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.15);
+  }
+  .kid-name { font-size: 20px; font-weight: 800; margin: 0; }
+  .kid-age { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .star-count {
+    margin-left: auto; text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .star-count .n { font-size: 32px; font-weight: 800; line-height: 1; }
+  .star-count .lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .8px; }
+
+  .goal-row { display: flex; align-items: center; gap: 10px; margin: 6px 0 4px; }
+  .bar {
+    flex: 1; height: 16px; border-radius: 999px; background: var(--chip);
+    border: 1px solid var(--line); overflow: hidden; position: relative;
+  }
+  .bar .fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--star), var(--gold));
+    transition: width .5s cubic-bezier(.22,1,.36,1);
+    min-width: 0;
+  }
+  .goal-num { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .reward-line { font-size: 14px; color: var(--muted); margin: 4px 0 12px; }
+  .reward-line b { color: var(--ink); }
+
+  .goal-banner {
+    background: var(--gold-soft); border: 1px dashed var(--gold);
+    border-radius: 16px; padding: 12px 14px; margin: 4px 0 12px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .goal-banner p { margin: 0; font-weight: 700; flex: 1 1 180px; }
+  .goal-banner button {
+    background: var(--gold); color: #3A2A00; border: none; font-weight: 800;
+    padding: 10px 14px; border-radius: 12px; font-size: 14px;
+  }
+
+  .kid-actions { display: flex; gap: 10px; }
+  .btn {
+    border: none; border-radius: 14px; padding: 13px 16px; font-size: 15px;
+    font-weight: 800; letter-spacing: .2px;
+  }
+  .btn-give { flex: 1; background: var(--kid-color, var(--gold)); color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+  .btn-give:active { transform: translateY(2px); box-shadow: none; }
+  .btn-take { background: var(--danger-soft); color: var(--danger); }
+  .btn-log { background: var(--chip); color: var(--muted); }
+
+  .log { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; display: none; }
+  .log.open { display: block; }
+  .log h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+  .log ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+  .log li { display: flex; gap: 8px; align-items: baseline; font-size: 14px; }
+  .log .delta { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .log .delta.plus { color: var(--ok); }
+  .log .delta.minus { color: var(--danger); }
+  .log .delta.zero { color: var(--gold); }
+  .log .when { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .log .empty { color: var(--muted); font-style: italic; }
+
+  /* ---------- modals ---------- */
+  dialog {
+    border: none; border-radius: 22px; background: var(--card); color: var(--ink);
+    box-shadow: 0 20px 60px rgba(0,0,0,.3); padding: 20px;
+    width: min(92vw, 480px); max-height: 86vh;
+  }
+  dialog::backdrop { background: rgba(10, 20, 36, .55); backdrop-filter: blur(2px); }
+  dialog h3 { margin: 0 0 4px; font-size: 19px; }
+  dialog .sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .modal-head { display: flex; align-items: flex-start; gap: 10px; }
+  .modal-head .x {
+    margin-left: auto; background: var(--chip); border: none; color: var(--muted);
+    width: 34px; height: 34px; border-radius: 12px; font-size: 15px; flex: none;
+  }
+
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .action-btn {
+    background: var(--chip); border: 1px solid var(--line); color: var(--ink);
+    border-radius: 14px; padding: 12px 10px; font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px; text-align: left; line-height: 1.25;
+  }
+  .action-btn:hover { border-color: var(--gold); }
+  .action-btn .em { font-size: 20px; flex: none; }
+
+  .free-reason { display: flex; gap: 8px; margin-top: 12px; }
+  input[type="text"], input[type="number"] {
+    font-family: var(--font); font-size: 15px; color: var(--ink);
+    background: var(--chip); border: 1px solid var(--line); border-radius: 12px;
+    padding: 11px 12px; width: 100%;
+  }
+  input:focus, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .free-reason button, .primary {
+    background: var(--gold); color: #3A2A00; border: none; border-radius: 12px;
+    font-weight: 800; padding: 11px 16px; font-size: 14px; white-space: nowrap;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .chips button {
+    background: var(--chip); border: 1px solid var(--line); color: var(--ink);
+    border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700;
+  }
+  .chips button.sel { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+  .take-submit { background: var(--danger); color: #fff; border: none; border-radius: 12px; font-weight: 800; padding: 12px 16px; font-size: 15px; width: 100%; margin-top: 10px; }
+  .take-submit:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* settings */
+  .set-section { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
+  .set-section h4 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+  .kid-edit { border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+  .kid-edit .row { display: flex; gap: 8px; margin-bottom: 8px; }
+  .kid-edit label { font-size: 11px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 3px; text-transform: uppercase; letter-spacing: .5px; }
+  .kid-edit .row > div { flex: 1; }
+  .kid-edit .row > div.small { flex: 0 0 84px; }
+  .colors { display: flex; gap: 8px; align-items: center; }
+  .color-dot { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; padding: 0; }
+  .color-dot.sel { border-color: var(--ink); }
+  .kid-edit .del { background: none; border: none; color: var(--danger); font-size: 13px; font-weight: 700; padding: 6px 0 0; }
+  .action-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 14px; font-weight: 600; }
+  .action-row .rm { margin-left: auto; background: var(--danger-soft); color: var(--danger); border: none; width: 30px; height: 30px; border-radius: 10px; font-size: 13px; flex: none; }
+  .add-inline { display: flex; gap: 8px; margin-top: 10px; }
+  .add-inline .emoji { flex: 0 0 64px; }
+  .ghost { background: var(--chip); color: var(--ink); border: 1px dashed var(--line); border-radius: 12px; font-weight: 700; padding: 11px 14px; font-size: 14px; width: 100%; margin-top: 10px; }
+
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(80px);
+    background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 999px;
+    font-weight: 700; font-size: 14px; box-shadow: var(--shadow); z-index: 100;
+    transition: transform .35s cubic-bezier(.22,1,.36,1); max-width: 90vw; text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.25) rotate(-6deg); } 100% { transform: scale(1); } }
+  .pop { animation: pop .45s ease; display: inline-block; }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="app">
+    <div class="brand">
+      <span class="logo">⭐</span>
+      <div>
+        <h1>Le Stelline</h1>
+        <small>Piccole azioni, grandi premi</small>
+      </div>
+    </div>
+    <button class="icon-btn" id="btn-settings" title="Impostazioni" aria-label="Impostazioni">⚙️</button>
+  </header>
+
+  <main class="kids" id="kids"></main>
+</div>
+
+<!-- Dai stellina -->
+<dialog id="dlg-give">
+  <div class="modal-head">
+    <div>
+      <h3 id="give-title">Dai una stellina</h3>
+    </div>
+    <button class="x" data-close="dlg-give" aria-label="Chiudi">✕</button>
+  </div>
+  <p class="sub">Tocca l’azione che ha fatto: vale 1 ⭐</p>
+  <div class="action-grid" id="give-actions"></div>
+  <div class="free-reason">
+    <input type="text" id="give-reason" placeholder="Altro motivo…" maxlength="80">
+    <button id="give-free">Dai ⭐</button>
+  </div>
+</dialog>
+
+<!-- Togli stellina -->
+<dialog id="dlg-take">
+  <div class="modal-head">
+    <div><h3 id="take-title">Togli una stellina</h3></div>
+    <button class="x" data-close="dlg-take" aria-label="Chiudi">✕</button>
+  </div>
+  <p class="sub">Serve sempre una motivazione, così è chiaro il perché.</p>
+  <div class="chips" id="take-chips"></div>
+  <input type="text" id="take-reason" placeholder="Scrivi la motivazione…" maxlength="80">
+  <button class="take-submit" id="take-submit" disabled>Togli 1 ⭐</button>
+</dialog>
+
+<!-- Impostazioni -->
+<dialog id="dlg-settings">
+  <div class="modal-head">
+    <div><h3>Impostazioni</h3></div>
+    <button class="x" data-close="dlg-settings" aria-label="Chiudi">✕</button>
+  </div>
+
+  <div class="set-section" style="border-top:none; margin-top:4px; padding-top:0;">
+    <h4>Bambini</h4>
+    <div id="set-kids"></div>
+    <button class="ghost" id="add-kid">+ Aggiungi un bambino</button>
+  </div>
+
+  <div class="set-section">
+    <h4>Azioni da premiare</h4>
+    <div id="set-actions"></div>
+    <div class="add-inline">
+      <input type="text" class="emoji" id="new-action-emoji" placeholder="😀" maxlength="4">
+      <input type="text" id="new-action-label" placeholder="Nuova azione…" maxlength="60">
+      <button class="primary" id="new-action-add">＋</button>
+    </div>
+  </div>
+</dialog>
+
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  var LS_KEY = "stelline-v1";
+  var KID_COLORS = ["#FF6B5E", "#1FA8A0", "#8E7CF0", "#F062A8", "#EF8A2B", "#4C9BE8"];
+  var TAKE_PRESETS = ["Capricci", "Non ha ascoltato", "Litigio con il fratello", "Camera in disordine", "Parolacce"];
+
+  function defaultState() {
+    return {
+      kids: [
+        { id: uid(), name: "Ludovico", age: 6, color: KID_COLORS[0], goal: 10, reward: "Gelato con papà", stars: 0, history: [] },
+        { id: uid(), name: "Francesco", age: 10, color: KID_COLORS[1], goal: 15, reward: "Pomeriggio al cinema", stars: 0, history: [] }
+      ],
+      actions: [
+        { id: uid(), emoji: "👕", label: "Sistemare i vestiti" },
+        { id: uid(), emoji: "🛏️", label: "Rifare il letto" },
+        { id: uid(), emoji: "🦷", label: "Lavarsi i denti senza storie" },
+        { id: uid(), emoji: "🧸", label: "Mettere in ordine i giochi" },
+        { id: uid(), emoji: "🍽️", label: "Apparecchiare la tavola" },
+        { id: uid(), emoji: "🧹", label: "Sparecchiare e aiutare a pulire" },
+        { id: uid(), emoji: "📚", label: "Fare i compiti da solo" },
+        { id: uid(), emoji: "🥗", label: "Aiutare in cucina" },
+        { id: uid(), emoji: "🎒", label: "Preparare lo zaino la sera" },
+        { id: uid(), emoji: "❤️", label: "Essere gentile con il fratello" }
+      ]
+    };
+  }
+
+  function uid() { return Math.random().toString(36).slice(2, 10); }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) { var s = JSON.parse(raw); if (s && s.kids && s.actions) return s; }
+    } catch (e) {}
+    return defaultState();
+  }
+  function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var state = load();
+  save();
+
+  var currentKidId = null;   // kid targeted by open modal
+  var openLogs = {};         // kidId -> bool
+
+  function kidById(id) {
+    for (var i = 0; i < state.kids.length; i++) if (state.kids[i].id === id) return state.kids[i];
+    return null;
+  }
+
+  function fmtDate(t) {
+    var d = new Date(t);
+    return d.toLocaleDateString("it-IT", { day: "numeric", month: "short" }) + " " +
+           d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    var host = document.getElementById("kids");
+    host.innerHTML = "";
+    state.kids.forEach(function (kid) {
+      var pct = kid.goal > 0 ? Math.min(100, Math.round(kid.stars / kid.goal * 100)) : 0;
+      var reached = kid.goal > 0 && kid.stars >= kid.goal;
+      var card = document.createElement("section");
+      card.className = "kid-card";
+      card.style.setProperty("--kid-color", kid.color);
+
+      var html = "";
+      html += '<div class="kid-top">';
+      html += '<div class="avatar">' + esc(kid.name.charAt(0).toUpperCase()) + "</div>";
+      html += "<div><h2 class='kid-name'>" + esc(kid.name) + "</h2>";
+      html += '<div class="kid-age">' + kid.age + " anni</div></div>";
+      html += '<div class="star-count"><div class="n"><span class="star-n">' + kid.stars + '</span> ⭐</div><div class="lbl">stelline</div></div>';
+      html += "</div>";
+
+      html += '<div class="goal-row"><div class="bar"><div class="fill" style="width:' + pct + '%"></div></div>';
+      html += '<span class="goal-num">' + kid.stars + " / " + kid.goal + "</span></div>";
+      html += '<p class="reward-line">🎁 Premio: <b>' + esc(kid.reward || "da decidere") + "</b></p>";
+
+      if (reached) {
+        html += '<div class="goal-banner"><p>🎉 Traguardo raggiunto! Si è meritato: <b>' + esc(kid.reward || "un premio") + "</b></p>";
+        html += '<button data-deliver="' + kid.id + '">Premio consegnato 🎁</button></div>';
+      }
+
+      html += '<div class="kid-actions">';
+      html += '<button class="btn btn-give" data-give="' + kid.id + '">⭐ Dai stellina</button>';
+      html += '<button class="btn btn-take" data-take="' + kid.id + '">− Togli</button>';
+      html += '<button class="btn btn-log" data-log="' + kid.id + '" aria-label="Diario">📖</button>';
+      html += "</div>";
+
+      html += '<div class="log' + (openLogs[kid.id] ? " open" : "") + '"><h4>Diario</h4><ul>';
+      if (!kid.history.length) {
+        html += '<li class="empty">Ancora nessuna stellina: si comincia!</li>';
+      } else {
+        kid.history.slice(0, 30).forEach(function (h) {
+          var cls = h.delta > 0 ? "plus" : (h.delta < 0 ? "minus" : "zero");
+          var sign = h.delta > 0 ? "+" + h.delta : (h.delta < 0 ? String(h.delta) : "🎁");
+          html += '<li><span class="delta ' + cls + '">' + sign + "</span><span>" + esc(h.reason) + '</span><span class="when">' + fmtDate(h.t) + "</span></li>";
+        });
+      }
+      html += "</ul></div>";
+
+      card.innerHTML = html;
+      host.appendChild(card);
+    });
+  }
+
+  /* ---------- star ops ---------- */
+  function addEntry(kid, delta, reason) {
+    kid.history.unshift({ t: Date.now(), delta: delta, reason: reason });
+    if (kid.history.length > 200) kid.history.length = 200;
+  }
+
+  function giveStar(kidId, reason) {
+    var kid = kidById(kidId);
+    if (!kid) return;
+    var before = kid.stars;
+    kid.stars += 1;
+    addEntry(kid, 1, reason);
+    save(); render();
+    toast("⭐ Stellina a " + kid.name + "!");
+    if (kid.goal > 0 && before < kid.goal && kid.stars >= kid.goal) {
+      confettiBurst();
+      toast("🎉 " + kid.name + " ha raggiunto il traguardo!");
+    } else {
+      sparkle();
+    }
+  }
+
+  function takeStar(kidId, reason) {
+    var kid = kidById(kidId);
+    if (!kid || kid.stars <= 0) { toast("Non ci sono stelline da togliere."); return; }
+    kid.stars -= 1;
+    addEntry(kid, -1, reason);
+    save(); render();
+    toast("Tolta 1 ⭐ a " + kid.name);
+  }
+
+  function deliverReward(kidId) {
+    var kid = kidById(kidId);
+    if (!kid) return;
+    addEntry(kid, 0, "Premio consegnato: " + (kid.reward || "premio"));
+    kid.stars = 0;
+    save(); render();
+    confettiBurst();
+    toast("🎁 Premio consegnato a " + kid.name + "! Si riparte da zero.");
+  }
+
+  /* ---------- modals ---------- */
+  function openGive(kidId) {
+    currentKidId = kidId;
+    var kid = kidById(kidId);
+    document.getElementById("give-title").textContent = "Dai una stellina a " + kid.name;
+    var grid = document.getElementById("give-actions");
+    grid.innerHTML = "";
+    state.actions.forEach(function (a) {
+      var b = document.createElement("button");
+      b.className = "action-btn";
+      b.innerHTML = '<span class="em">' + esc(a.emoji || "⭐") + "</span><span>" + esc(a.label) + "</span>";
+      b.addEventListener("click", function () {
+        closeDlg("dlg-give");
+        giveStar(kidId, (a.emoji ? a.emoji + " " : "") + a.label);
+      });
+      grid.appendChild(b);
+    });
+    document.getElementById("give-reason").value = "";
+    document.getElementById("dlg-give").showModal();
+  }
+
+  function openTake(kidId) {
+    currentKidId = kidId;
+    var kid = kidById(kidId);
+    document.getElementById("take-title").textContent = "Togli una stellina a " + kid.name;
+    var chips = document.getElementById("take-chips");
+    chips.innerHTML = "";
+    TAKE_PRESETS.forEach(function (p) {
+      var b = document.createElement("button");
+      b.textContent = p;
+      b.addEventListener("click", function () {
+        var inp = document.getElementById("take-reason");
+        inp.value = p;
+        Array.prototype.forEach.call(chips.children, function (c) { c.classList.remove("sel"); });
+        b.classList.add("sel");
+        syncTakeBtn();
+      });
+      chips.appendChild(b);
+    });
+    document.getElementById("take-reason").value = "";
+    syncTakeBtn();
+    document.getElementById("dlg-take").showModal();
+  }
+
+  function syncTakeBtn() {
+    document.getElementById("take-submit").disabled =
+      document.getElementById("take-reason").value.trim().length === 0;
+  }
+
+  function closeDlg(id) { document.getElementById(id).close(); }
+
+  /* ---------- settings ---------- */
+  function renderSettings() {
+    var host = document.getElementById("set-kids");
+    host.innerHTML = "";
+    state.kids.forEach(function (kid) {
+      var box = document.createElement("div");
+      box.className = "kid-edit";
+      var colorBtns = KID_COLORS.map(function (c) {
+        return '<button class="color-dot' + (kid.color === c ? " sel" : "") + '" style="background:' + c + '" data-color="' + c + '" aria-label="Colore"></button>';
+      }).join("");
+      box.innerHTML =
+        '<div class="row"><div><label>Nome</label><input type="text" data-f="name" value="' + esc(kid.name) + '" maxlength="30"></div>' +
+        '<div class="small"><label>Età</label><input type="number" data-f="age" value="' + kid.age + '" min="1" max="18"></div></div>' +
+        '<div class="row"><div class="small"><label>Stelline per il premio</label><input type="number" data-f="goal" value="' + kid.goal + '" min="1" max="999"></div>' +
+        '<div><label>Premio</label><input type="text" data-f="reward" value="' + esc(kid.reward) + '" maxlength="60"></div></div>' +
+        '<div class="row" style="margin-bottom:0"><div><label>Colore</label><div class="colors">' + colorBtns + "</div></div>" +
+        '<div class="small" style="align-self:flex-end; text-align:right;"><button class="del">Elimina</button></div></div>';
+
+      box.querySelectorAll("input").forEach(function (inp) {
+        inp.addEventListener("change", function () {
+          var f = inp.getAttribute("data-f");
+          if (f === "age" || f === "goal") {
+            var n = parseInt(inp.value, 10);
+            if (!isNaN(n) && n > 0) kid[f] = n; else inp.value = kid[f];
+          } else {
+            kid[f] = inp.value.trim() || kid[f];
+            inp.value = kid[f];
+          }
+          save(); render();
+        });
+      });
+      box.querySelectorAll(".color-dot").forEach(function (d) {
+        d.addEventListener("click", function () {
+          kid.color = d.getAttribute("data-color");
+          save(); render(); renderSettings();
+        });
+      });
+      box.querySelector(".del").addEventListener("click", function () {
+        if (confirm("Eliminare " + kid.name + " e tutte le sue stelline?")) {
+          state.kids = state.kids.filter(function (k) { return k.id !== kid.id; });
+          save(); render(); renderSettings();
+        }
+      });
+      host.appendChild(box);
+    });
+
+    var ah = document.getElementById("set-actions");
+    ah.innerHTML = "";
+    state.actions.forEach(function (a) {
+      var row = document.createElement("div");
+      row.className = "action-row";
+      row.innerHTML = "<span>" + esc(a.emoji || "⭐") + "</span><span>" + esc(a.label) + '</span><button class="rm" aria-label="Rimuovi">✕</button>';
+      row.querySelector(".rm").addEventListener("click", function () {
+        state.actions = state.actions.filter(function (x) { return x.id !== a.id; });
+        save(); renderSettings();
+      });
+      ah.appendChild(row);
+    });
+  }
+
+  /* ---------- effects ---------- */
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var canvas = document.getElementById("confetti");
+  var ctx = canvas.getContext("2d");
+  var particles = [];
+  var rafId = null;
+
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener("resize", resize); resize();
+
+  function spawn(n, big) {
+    var colors = ["#FFC531", "#F2A900", "#FF6B5E", "#1FA8A0", "#8E7CF0", "#F062A8"];
+    for (var i = 0; i < n; i++) {
+      particles.push({
+        x: canvas.width / 2 + (Math.random() - 0.5) * canvas.width * (big ? 0.7 : 0.25),
+        y: big ? -20 : canvas.height * 0.35,
+        vx: (Math.random() - 0.5) * (big ? 6 : 4),
+        vy: big ? Math.random() * 3 + 2 : -(Math.random() * 5 + 2),
+        g: 0.12, r: Math.random() * 5 + 3,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        life: 140, rot: Math.random() * Math.PI, vr: (Math.random() - .5) * .2,
+        star: Math.random() < .35
+      });
+    }
+    if (!rafId) tick();
+  }
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(function (p) { return p.life > 0 && p.y < canvas.height + 30; });
+    particles.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life--; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.min(1, p.life / 40);
+      ctx.fillStyle = p.c;
+      if (p.star) { drawStar(p.r); } else { ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4); }
+      ctx.restore();
+    });
+    rafId = particles.length ? requestAnimationFrame(tick) : (ctx.clearRect(0, 0, canvas.width, canvas.height), null);
+  }
+  function drawStar(r) {
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var rad = i % 2 === 0 ? r : r / 2;
+      var a = Math.PI / 5 * i - Math.PI / 2;
+      ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  function confettiBurst() { if (!reduceMotion) spawn(140, true); }
+  function sparkle() { if (!reduceMotion) spawn(18, false); }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- wiring ---------- */
+  document.getElementById("kids").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.hasAttribute("data-give")) openGive(b.getAttribute("data-give"));
+    else if (b.hasAttribute("data-take")) openTake(b.getAttribute("data-take"));
+    else if (b.hasAttribute("data-deliver")) deliverReward(b.getAttribute("data-deliver"));
+    else if (b.hasAttribute("data-log")) {
+      var id = b.getAttribute("data-log");
+      openLogs[id] = !openLogs[id];
+      render();
+    }
+  });
+
+  document.getElementById("give-free").addEventListener("click", function () {
+    var r = document.getElementById("give-reason").value.trim();
+    if (!r) { document.getElementById("give-reason").focus(); return; }
+    closeDlg("dlg-give");
+    giveStar(currentKidId, r);
+  });
+  document.getElementById("give-reason").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") document.getElementById("give-free").click();
+  });
+
+  document.getElementById("take-reason").addEventListener("input", syncTakeBtn);
+  document.getElementById("take-submit").addEventListener("click", function () {
+    var r = document.getElementById("take-reason").value.trim();
+    if (!r) return;
+    closeDlg("dlg-take");
+    takeStar(currentKidId, r);
+  });
+
+  document.getElementById("btn-settings").addEventListener("click", function () {
+    renderSettings();
+    document.getElementById("dlg-settings").showModal();
+  });
+
+  document.getElementById("add-kid").addEventListener("click", function () {
+    var name = prompt("Nome del bambino?");
+    if (!name || !name.trim()) return;
+    state.kids.push({
+      id: uid(), name: name.trim(), age: 6,
+      color: KID_COLORS[state.kids.length % KID_COLORS.length],
+      goal: 10, reward: "", stars: 0, history: []
+    });
+    save(); render(); renderSettings();
+  });
+
+  document.getElementById("new-action-add").addEventListener("click", function () {
+    var label = document.getElementById("new-action-label").value.trim();
+    if (!label) { document.getElementById("new-action-label").focus(); return; }
+    var emoji = document.getElementById("new-action-emoji").value.trim() || "⭐";
+    state.actions.push({ id: uid(), emoji: emoji, label: label });
+    document.getElementById("new-action-label").value = "";
+    document.getElementById("new-action-emoji").value = "";
+    save(); renderSettings();
+  });
+
+  document.querySelectorAll("[data-close]").forEach(function (b) {
+    b.addEventListener("click", function () { closeDlg(b.getAttribute("data-close")); });
+  });
+  document.querySelectorAll("dialog").forEach(function (d) {
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
