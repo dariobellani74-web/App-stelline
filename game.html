@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Acchiappa le Stelline</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+  :root {
+    --bg: #EAF4FB;
+    --bg-deep: #DCEBF7;
+    --card: #FFFFFF;
+    --ink: #23395B;
+    --muted: #66799B;
+    --line: #D3E2F0;
+    --gold: #F2A900;
+    --gold-soft: #FFF3D1;
+    --star: #FFC531;
+    --danger: #D64550;
+    --danger-soft: #FBE3E5;
+    --ok: #2E9E6B;
+    --chip: #F1F7FC;
+    --shadow: 0 6px 24px rgba(35, 57, 91, 0.10);
+    --font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1B2E;
+      --bg-deep: #0A1424;
+      --card: #17293F;
+      --ink: #ECF3FC;
+      --muted: #97ABC9;
+      --line: #2A3F5C;
+      --gold: #FFCE4F;
+      --gold-soft: #3A3423;
+      --star: #FFD25E;
+      --danger: #FF7B85;
+      --danger-soft: #46242C;
+      --ok: #58C68F;
+      --chip: #1E3350;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1B2E;
+    --bg-deep: #0A1424;
+    --card: #17293F;
+    --ink: #ECF3FC;
+    --muted: #97ABC9;
+    --line: #2A3F5C;
+    --gold: #FFCE4F;
+    --gold-soft: #3A3423;
+    --star: #FFD25E;
+    --danger: #FF7B85;
+    --danger-soft: #46242C;
+    --ok: #58C68F;
+    --chip: #1E3350;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    background-image: radial-gradient(circle at 15% 10%, var(--bg-deep) 0, transparent 45%),
+                      radial-gradient(circle at 85% 90%, var(--bg-deep) 0, transparent 45%);
+    color: var(--ink);
+    font-family: var(--font);
+    min-height: 100vh;
+    touch-action: manipulation;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+
+  header.app {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 2px 14px; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .logo { font-size: 30px; filter: drop-shadow(0 2px 4px rgba(242,169,0,.4)); }
+  .brand h1 { font-size: 22px; margin: 0; letter-spacing: .2px; }
+  .brand small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+  a.back {
+    background: var(--card); border: 1px solid var(--line); color: var(--ink);
+    text-decoration: none; font-weight: 800; font-size: 14px;
+    padding: 10px 14px; border-radius: 14px; box-shadow: var(--shadow); white-space: nowrap;
+  }
+
+  .hud {
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
+  .hud .box {
+    flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 8px 12px; text-align: center; box-shadow: var(--shadow);
+  }
+  .hud .lbl { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .8px; }
+  .hud .val { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+
+  .stage {
+    position: relative;
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  canvas#game { display: block; width: 100%; touch-action: none; }
+
+  .overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; text-align: center;
+    background: color-mix(in srgb, var(--card) 82%, transparent);
+    backdrop-filter: blur(3px); padding: 24px;
+  }
+  .overlay[hidden] { display: none; }
+  .overlay .big { font-size: 52px; }
+  .overlay h2 { margin: 0; font-size: 24px; }
+  .overlay p { margin: 0; color: var(--muted); font-weight: 600; font-size: 15px; max-width: 340px; }
+  .overlay .record { color: var(--gold); font-weight: 800; font-size: 16px; }
+  .overlay button {
+    font-family: var(--font); cursor: pointer;
+    background: var(--gold); color: #3A2A00; border: none; border-radius: 14px;
+    font-weight: 800; padding: 14px 26px; font-size: 17px; margin-top: 6px;
+    box-shadow: 0 3px 0 rgba(0,0,0,.15);
+  }
+  .overlay button:active { transform: translateY(2px); box-shadow: none; }
+
+  .hint { text-align: center; color: var(--muted); font-size: 13px; font-weight: 600; margin-top: 10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="app">
+    <div class="brand">
+      <span class="logo">🧺</span>
+      <div>
+        <h1>Acchiappa le Stelline</h1>
+        <small>Prendi le stelle, schiva le nuvole!</small>
+      </div>
+    </div>
+    <a class="back" href="index.html">⭐ Le Stelline</a>
+  </header>
+
+  <div class="hud">
+    <div class="box"><div class="lbl">Punti</div><div class="val" id="hud-score">0</div></div>
+    <div class="box"><div class="lbl">Tempo</div><div class="val" id="hud-time">60</div></div>
+    <div class="box"><div class="lbl">Vite</div><div class="val" id="hud-lives">❤️❤️❤️</div></div>
+    <div class="box"><div class="lbl">Record</div><div class="val" id="hud-best">0</div></div>
+  </div>
+
+  <div class="stage">
+    <canvas id="game"></canvas>
+
+    <div class="overlay" id="ov-start">
+      <div class="big">🧺⭐</div>
+      <h2>Acchiappa le Stelline!</h2>
+      <p>Muovi il cestino con il dito (o con le frecce ⬅️ ➡️).<br>
+         ⭐ vale 1 punto, 🌟 vale 5!<br>
+         Attento alle nuvole 🌧️: ti tolgono una vita.</p>
+      <button id="btn-start">Gioca! 🎮</button>
+    </div>
+
+    <div class="overlay" id="ov-end" hidden>
+      <div class="big" id="end-emoji">🎉</div>
+      <h2 id="end-title">Fine!</h2>
+      <p id="end-score"></p>
+      <p class="record" id="end-record" hidden>🏆 Nuovo record!</p>
+      <button id="btn-again">Gioca ancora 🔁</button>
+    </div>
+  </div>
+
+  <p class="hint">Il record resta salvato su questo dispositivo.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var BEST_KEY = "stelline-game-best-v1";
+  var ROUND_SECONDS = 60;
+
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+  var stage = canvas.parentElement;
+
+  var hudScore = document.getElementById("hud-score");
+  var hudTime = document.getElementById("hud-time");
+  var hudLives = document.getElementById("hud-lives");
+  var hudBest = document.getElementById("hud-best");
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var W = 0, H = 0, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = stage.clientWidth;
+    H = Math.min(Math.max(Math.round(window.innerHeight * 0.6), 380), 560);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", function () { resize(); if (!running) drawFrame(0); });
+  resize();
+
+  function loadBest() {
+    try { var n = parseInt(localStorage.getItem(BEST_KEY), 10); return isNaN(n) ? 0 : n; } catch (e) { return 0; }
+  }
+  function saveBest(n) { try { localStorage.setItem(BEST_KEY, String(n)); } catch (e) {} }
+
+  var best = loadBest();
+  hudBest.textContent = best;
+
+  /* ---------- game state ---------- */
+  var running = false;
+  var score = 0, lives = 3, timeLeft = ROUND_SECONDS;
+  var items = [];          // falling things
+  var sparks = [];         // catch particles
+  var basket = { x: 0, w: 74, h: 46 };
+  var keys = { left: false, right: false };
+  var spawnTimer = 0, elapsed = 0, lastTs = 0, rafId = null;
+
+  function resetGame() {
+    score = 0; lives = 3; timeLeft = ROUND_SECONDS;
+    items = []; sparks = [];
+    basket.x = W / 2;
+    spawnTimer = 0; elapsed = 0; lastTs = 0;
+    syncHud();
+  }
+
+  function syncHud() {
+    hudScore.textContent = score;
+    hudTime.textContent = Math.ceil(timeLeft);
+    hudLives.textContent = lives > 0 ? "❤️".repeat(lives) : "💔";
+    hudBest.textContent = best;
+  }
+
+  /* ---------- spawning ---------- */
+  function spawnItem() {
+    var r = Math.random();
+    var type, size, points;
+    // clouds get a bit more common as time passes, super star stays rare
+    var cloudChance = 0.16 + 0.10 * (elapsed / ROUND_SECONDS);
+    if (r < 0.06) { type = "super"; size = 30; points = 5; }
+    else if (r < 0.06 + cloudChance) { type = "cloud"; size = 30; points = 0; }
+    else { type = "star"; size = 24; points = 1; }
+    var speedBase = 95 + 85 * (elapsed / ROUND_SECONDS);   // px/s, ramps up
+    items.push({
+      type: type, points: points, size: size,
+      x: size + Math.random() * (W - size * 2),
+      y: -size,
+      vy: speedBase * (0.8 + Math.random() * 0.5),
+      wob: Math.random() * Math.PI * 2,
+      wobAmp: type === "cloud" ? 22 : 10
+    });
+  }
+
+  function spawnInterval() {
+    // from ~0.9s down to ~0.45s over the round
+    return 0.9 - 0.45 * (elapsed / ROUND_SECONDS);
+  }
+
+  /* ---------- particles ---------- */
+  function burst(x, y, good) {
+    if (reduceMotion) return;
+    var colors = good ? ["#FFC531", "#F2A900", "#FFE08A"] : ["#8FA6C4", "#66799B"];
+    for (var i = 0; i < (good ? 12 : 8); i++) {
+      sparks.push({
+        x: x, y: y,
+        vx: (Math.random() - 0.5) * 160,
+        vy: -Math.random() * 140 - 30,
+        life: 0.6, t: 0.6,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        r: Math.random() * 3 + 2
+      });
+    }
+  }
+
+  /* ---------- update & draw ---------- */
+  function update(dt) {
+    elapsed += dt;
+    timeLeft -= dt;
+    if (timeLeft <= 0) { timeLeft = 0; endGame(); return; }
+
+    // keyboard move
+    var kbSpeed = 420;
+    if (keys.left) basket.x -= kbSpeed * dt;
+    if (keys.right) basket.x += kbSpeed * dt;
+    basket.x = Math.max(basket.w / 2, Math.min(W - basket.w / 2, basket.x));
+
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) { spawnItem(); spawnTimer = spawnInterval(); }
+
+    var basketTop = H - basket.h - 8;
+    for (var i = items.length - 1; i >= 0; i--) {
+      var it = items[i];
+      it.y += it.vy * dt;
+      it.wob += dt * 3;
+      var ix = it.x + Math.sin(it.wob) * it.wobAmp * 0.15;
+
+      // catch check: item bottom reaches basket rim and overlaps horizontally
+      if (it.y + it.size / 2 >= basketTop && it.y < H - 6 &&
+          Math.abs(ix - basket.x) < basket.w / 2 + it.size * 0.35) {
+        if (it.type === "cloud") {
+          lives--;
+          burst(ix, basketTop, false);
+          if (navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
+          if (lives <= 0) { syncHud(); endGame(); return; }
+        } else {
+          score += it.points;
+          burst(ix, basketTop, true);
+        }
+        items.splice(i, 1);
+        continue;
+      }
+      if (it.y - it.size > H) items.splice(i, 1);
+    }
+
+    for (var j = sparks.length - 1; j >= 0; j--) {
+      var s = sparks[j];
+      s.t -= dt;
+      if (s.t <= 0) { sparks.splice(j, 1); continue; }
+      s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 500 * dt;
+    }
+
+    syncHud();
+  }
+
+  function drawFrame(dt) {
+    ctx.clearRect(0, 0, W, H);
+
+    // soft sky decoration
+    ctx.globalAlpha = 0.5;
+    ctx.font = "16px sans-serif";
+    ctx.fillText("✨", W * 0.12, H * 0.2);
+    ctx.fillText("✨", W * 0.85, H * 0.32);
+    ctx.fillText("✨", W * 0.35, H * 0.12);
+    ctx.globalAlpha = 1;
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    items.forEach(function (it) {
+      var ix = it.x + Math.sin(it.wob) * it.wobAmp * 0.15;
+      ctx.font = it.size + "px sans-serif";
+      ctx.fillText(it.type === "cloud" ? "🌧️" : (it.type === "super" ? "🌟" : "⭐"), ix, it.y);
+    });
+
+    sparks.forEach(function (s) {
+      ctx.globalAlpha = Math.max(0, s.t / s.life);
+      ctx.fillStyle = s.c;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // basket
+    ctx.font = "44px sans-serif";
+    ctx.fillText("🧺", basket.x, H - basket.h / 2 - 6);
+  }
+
+  function tick(ts) {
+    if (!running) return;
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min((ts - lastTs) / 1000, 0.05);
+    lastTs = ts;
+    update(dt);
+    if (!running) return;   // update may have ended the game
+    drawFrame(dt);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  /* ---------- start / end ---------- */
+  var ovStart = document.getElementById("ov-start");
+  var ovEnd = document.getElementById("ov-end");
+
+  function startGame() {
+    resetGame();
+    ovStart.hidden = true;
+    ovEnd.hidden = true;
+    running = true;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function endGame() {
+    running = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    var isRecord = score > best;
+    if (isRecord) { best = score; saveBest(best); }
+    syncHud();
+
+    document.getElementById("end-emoji").textContent = lives <= 0 ? "🌧️" : (isRecord ? "🏆" : "🎉");
+    document.getElementById("end-title").textContent = lives <= 0 ? "Oh no, le nuvole!" : "Tempo scaduto!";
+    document.getElementById("end-score").textContent = "Hai preso " + score + (score === 1 ? " punto" : " punti") + "!";
+    document.getElementById("end-record").hidden = !isRecord;
+    ovEnd.hidden = false;
+  }
+
+  document.getElementById("btn-start").addEventListener("click", startGame);
+  document.getElementById("btn-again").addEventListener("click", startGame);
+
+  /* ---------- input ---------- */
+  function moveTo(clientX) {
+    var rect = canvas.getBoundingClientRect();
+    basket.x = Math.max(basket.w / 2, Math.min(W - basket.w / 2, clientX - rect.left));
+  }
+  canvas.addEventListener("pointerdown", function (e) { moveTo(e.clientX); canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", function (e) {
+    if (e.pressure > 0 || e.buttons > 0 || e.pointerType === "touch") moveTo(e.clientX);
+    else if (e.pointerType === "mouse") moveTo(e.clientX); // mouse hover steers too: easier for little hands
+  });
+
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { keys.left = true; e.preventDefault(); }
+    else if (e.key === "ArrowRight") { keys.right = true; e.preventDefault(); }
+    else if ((e.key === " " || e.key === "Enter") && !running) {
+      if (!ovStart.hidden || !ovEnd.hidden) startGame();
+    }
+  });
+  window.addEventListener("keyup", function (e) {
+    if (e.key === "ArrowLeft") keys.left = false;
+    else if (e.key === "ArrowRight") keys.right = false;
+  });
+
+  // pause when tab hidden so the timer doesn't drain in the background
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && running) lastTs = 0;
+  });
+
+  drawFrame(0);
+})();
+</script>
+</body>
+</html>

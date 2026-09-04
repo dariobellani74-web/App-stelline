@@ -18,6 +18,16 @@ App per premiare i bambini con le stelline: ogni buona azione vale 1 ⭐ e, al r
 - Aggiungi o elimina bambini
 - Aggiungi o rimuovi le azioni da premiare (con emoji a scelta)
 
+## 🎮 Acchiappa le Stelline (minigioco)
+
+Dal pulsante 🎮 in alto si apre `game.html`: un minigioco per i bambini.
+
+- Muovi il cestino 🧺 con il dito (o con le frecce della tastiera) per prendere le stelle che cadono.
+- ⭐ vale 1 punto, la stella speciale 🌟 vale 5.
+- Le nuvole 🌧️ tolgono una vita: con 3 nuvole prese la partita finisce.
+- La partita dura 60 secondi e la velocità aumenta man mano.
+- Il record viene salvato sul dispositivo (localStorage).
+
 ## Uso
 
 È un singolo file HTML senza dipendenze: apri `index.html` in un browser (funziona benissimo anche da telefono). I dati vengono salvati in locale nel browser (localStorage), quindi usa sempre lo stesso dispositivo per tenere il conteggio.
